@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as CropRecommendationRouteImport } from './routes/crop-recommendation'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as MandiPricesRouteImport } from './routes/mandi-prices'
+import { Route as MarketAnalysisRouteImport } from './routes/market-analysis'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SoilAnalysisRouteImport } from './routes/soil-analysis'
+import { Route as WeatherRouteImport } from './routes/weather'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CropRecommendationRoute = CropRecommendationRouteImport.update({
+  id: '/crop-recommendation',
+  path: '/crop-recommendation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MandiPricesRoute = MandiPricesRouteImport.update({
+  id: '/mandi-prices',
+  path: '/mandi-prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketAnalysisRoute = MarketAnalysisRouteImport.update({
+  id: '/market-analysis',
+  path: '/market-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SoilAnalysisRoute = SoilAnalysisRouteImport.update({
+  id: '/soil-analysis',
+  path: '/soil-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WeatherRoute = WeatherRouteImport.update({
+  id: '/weather',
+  path: '/weather',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/crop-recommendation': typeof CropRecommendationRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/mandi-prices': typeof MandiPricesRoute
+  '/market-analysis': typeof MarketAnalysisRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/soil-analysis': typeof SoilAnalysisRoute
+  '/weather': typeof WeatherRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/crop-recommendation': typeof CropRecommendationRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/mandi-prices': typeof MandiPricesRoute
+  '/market-analysis': typeof MarketAnalysisRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/soil-analysis': typeof SoilAnalysisRoute
+  '/weather': typeof WeatherRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/crop-recommendation': typeof CropRecommendationRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/mandi-prices': typeof MandiPricesRoute
+  '/market-analysis': typeof MarketAnalysisRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/soil-analysis': typeof SoilAnalysisRoute
+  '/weather': typeof WeatherRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/crop-recommendation'
+    | '/how-it-works'
+    | '/mandi-prices'
+    | '/market-analysis'
+    | '/reset-password'
+    | '/soil-analysis'
+    | '/weather'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/crop-recommendation'
+    | '/how-it-works'
+    | '/mandi-prices'
+    | '/market-analysis'
+    | '/reset-password'
+    | '/soil-analysis'
+    | '/weather'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/crop-recommendation'
+    | '/how-it-works'
+    | '/mandi-prices'
+    | '/market-analysis'
+    | '/reset-password'
+    | '/soil-analysis'
+    | '/weather'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  CropRecommendationRoute: typeof CropRecommendationRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  MandiPricesRoute: typeof MandiPricesRoute
+  MarketAnalysisRoute: typeof MarketAnalysisRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SoilAnalysisRoute: typeof SoilAnalysisRoute
+  WeatherRoute: typeof WeatherRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crop-recommendation': {
+      id: '/crop-recommendation'
+      path: '/crop-recommendation'
+      fullPath: '/crop-recommendation'
+      preLoaderRoute: typeof CropRecommendationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mandi-prices': {
+      id: '/mandi-prices'
+      path: '/mandi-prices'
+      fullPath: '/mandi-prices'
+      preLoaderRoute: typeof MandiPricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/market-analysis': {
+      id: '/market-analysis'
+      path: '/market-analysis'
+      fullPath: '/market-analysis'
+      preLoaderRoute: typeof MarketAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/soil-analysis': {
+      id: '/soil-analysis'
+      path: '/soil-analysis'
+      fullPath: '/soil-analysis'
+      preLoaderRoute: typeof SoilAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/weather': {
+      id: '/weather'
+      path: '/weather'
+      fullPath: '/weather'
+      preLoaderRoute: typeof WeatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  CropRecommendationRoute: CropRecommendationRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  MandiPricesRoute: MandiPricesRoute,
+  MarketAnalysisRoute: MarketAnalysisRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SoilAnalysisRoute: SoilAnalysisRoute,
+  WeatherRoute: WeatherRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
