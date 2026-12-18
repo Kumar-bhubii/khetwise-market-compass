@@ -60,6 +60,35 @@ export interface WeatherDay {
   tMin: number | null;
   rain: number | null;
   code: number | null;
+  /** Highest chance of rain that day, in percent (forecast days only) */
+  rainProb?: number | null;
+  sunrise?: string | null;
+  sunset?: string | null;
+}
+export interface WeatherHour {
+  /** The place's own clock time, e.g. "2026-12-18T15:00" */
+  time: string;
+  temp: number | null;
+  rainProb: number | null;
+  rain: number | null;
+  code: number | null;
+  isDay: boolean;
+}
+/** Fuller live readings; absent on results saved before they were collected. */
+export interface WeatherDetail {
+  feelsLike: number | null;
+  /** Degrees the wind blows from, 0 = north */
+  windDirection: number | null;
+  gusts: number | null;
+  cloudCover: number | null;
+  isDay: boolean;
+  rainProbToday: number | null;
+  sunrise: string | null;
+  sunset: string | null;
+  hourly: WeatherHour[];
+  /** When this app retrieved the reading (ISO, UTC) */
+  fetchedAt: string;
+  timezone: string | null;
 }
 /** Average of each calendar month over the last few years of recorded weather. */
 export interface ClimateMonth {
@@ -84,8 +113,10 @@ export interface WeatherData {
   /** Twelve monthly averages from recorded weather, or null when the archive could not be read */
   climate: ClimateMonth[] | null;
   climateYears: number;
+  detail?: WeatherDetail;
 }
-export type WeatherResult = WeatherData | { ok: false; error: string };
+/** not-found = the place is unknown; unreachable = a service did not answer */
+export type WeatherResult = WeatherData | { ok: false; error: string; reason: "not-found" | "unreachable" };
 
 // Market -------------------------------------------------------------------
 

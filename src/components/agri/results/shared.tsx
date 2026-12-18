@@ -62,7 +62,7 @@ export function Meter({ label, value }: { label: string; value: number | null })
         <span className="text-muted-foreground">{value === null ? t("common.noData") : `${Math.round(value)}/100`}</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-secondary" role="img" aria-label={`${label}: ${value === null ? t("common.noData") : Math.round(value)}`}>
-        {value !== null && <div className={`h-full rounded-full transition-[width] duration-500 ${value >= 70 ? "bg-primary" : value >= 45 ? "bg-chart-3" : "bg-accent-foreground"}`} style={{ width: `${Math.max(3, Math.min(100, value))}%` }} />}
+        {value !== null && <div className={`animate-grow-x h-full rounded-full transition-[width] duration-500 ${value >= 70 ? "bg-primary" : value >= 45 ? "bg-chart-3" : "bg-accent-foreground"}`} style={{ width: `${Math.max(3, Math.min(100, value))}%` }} />}
       </div>
     </div>
   );

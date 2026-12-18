@@ -81,3 +81,36 @@ export function assessWeather(crop: string, info: CropInfo, w: WeatherData, mont
 
   return { score, tempScore, rainScore, drought, excessRain, heat, cold, monthlyNeed, reasons, advice, sowing };
 }
+
+export interface WeatherAlert {
+  level: "warn" | "info" | "good";
+  message: Msg;
+}
+
+/**
+ * Field-work warnings for the coming week, read straight from the forecast and the current
+ * reading. Crop-independent; the per-crop risks come from assessWeather.
+ */
+export function weatherAlerts(w: WeatherData): WeatherAlert[] {
+  const out: WeatherAlert[] = [];
+  const days = w.forecast;
+  const rains = nums(days.map((d) => d.rain));
+  const total = rains.reduce((a, b) => a + b, 0);
+  const wettest = days.reduce<(typeof days)[number] | null>((best, d) => ((d.rain ?? 0) > (best?.rain ?? 0) ? d : best), null);
+  if (wettest && (wettest.rain ?? 0) >= 50) {
+    out.push({ level: "warn", message: msg("wxa.heavyRain", { mm: Math.round(wettest.rain ?? 0), day: Number(wettest.date.slice(8, 10)), month: `@monthShort.${Number(wettest.date.slice(5, 7))}` }) });
+  }
+  const soon = days.slice(0, 2);
+  const soonRain = nums(soon.map((d) => d.rain)).reduce((a, b) => a + b, 0);
+  const soonProb = Math.max(0, ...nums(soon.map((d) => d.rainProb ?? null)));
+  if (soonRain >= 10 || soonProb >= 70) out.push({ level: "warn", message: msg("wxa.rainSoon", { mm: Math.round(soonRain), prob: Math.round(soonProb) }) });
+  else if (rains.length >= 5 && total < 2) out.push({ level: "info", message: msg("wxa.dryWeek") });
+  const maxes = nums(days.map((d) => d.tMax));
+  const mins = nums(days.map((d) => d.tMin));
+  if (maxes.length && Math.max(...maxes) >= 40) out.push({ level: "warn", message: msg("wxa.heat", { max: Math.round(Math.max(...maxes)) }) });
+  if (mins.length && Math.min(...mins) <= 5) out.push({ level: "warn", message: msg("wxa.cold", { min: Math.round(Math.min(...mins)) }) });
+  if ((w.current.wind ?? 0) >= 30) out.push({ level: "warn", message: msg("wxa.wind", { speed: Math.round(w.current.wind ?? 0) }) });
+  if (w.current.humidity >= 85 && w.current.temperature >= 22) out.push({ level: "info", message: msg("wxa.humid", { humidity: Math.round(w.current.humidity) }) });
+  if (out.length === 0) out.push({ level: "good", message: msg("wxa.calm") });
+  return out;
+}

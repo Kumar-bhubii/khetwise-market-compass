@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Bookmark, ChevronDown, LogOut, Menu, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,21 @@ export function SiteHeader() {
   const { user, loading } = useAuth();
   const { setOpen: setAuthOpen } = useAuthDialog();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // The pill behind the open page slides to its link instead of jumping.
+  const navRef = useRef<HTMLDivElement | null>(null);
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  useEffect(() => {
+    const place = () => {
+      const active = navRef.current?.querySelector<HTMLElement>('a[data-status="active"]');
+      setPill(active ? { left: active.offsetLeft, width: active.offsetWidth } : null);
+    };
+    place();
+    window.addEventListener("resize", place);
+    void document.fonts?.ready.then(place);
+    return () => window.removeEventListener("resize", place);
+  }, [pathname, lang]);
   const name = user?.name || user?.email?.split("@")[0] || t("header.farmer");
 
   async function signOut() {
@@ -71,14 +85,15 @@ export function SiteHeader() {
       </div>
 
       <nav className="hidden border-t border-border/60 xl:block" aria-label={t("header.nav")}>
-        <div className="mx-auto flex h-12 max-w-7xl items-center gap-1 px-5 sm:px-8">
+        <div ref={navRef} className="relative mx-auto flex h-12 max-w-7xl items-center gap-1 px-5 sm:px-8">
+          {pill && <span aria-hidden="true" className="absolute top-1.5 h-9 rounded-full bg-primary transition-[left,width] duration-300 ease-out motion-reduce:transition-none" style={{ left: pill.left, width: pill.width }} />}
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               activeOptions={{ exact: true, includeSearch: false }}
-              className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-primary"
-              activeProps={{ className: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground" }}
+              className="relative inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-muted-foreground transition-colors duration-300 hover:bg-secondary/60 hover:text-primary"
+              activeProps={{ className: `text-primary-foreground hover:bg-transparent hover:text-primary-foreground ${pill ? "" : "bg-primary"}` }}
             >
               <item.icon className="size-4" aria-hidden="true" /> {t(item.label)}
             </Link>
@@ -86,8 +101,9 @@ export function SiteHeader() {
         </div>
       </nav>
 
-      {menuOpen && (
-        <nav className="animate-rise max-h-[calc(100vh-4rem)] overflow-y-auto border-t bg-background px-5 pb-5 pt-3 xl:hidden" aria-label={t("header.nav")}>
+      {/* Always in the page so it can slide open and shut; inert while closed keeps it out of reach. */}
+      <div className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none xl:hidden ${menuOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+        <nav inert={!menuOpen} className={`min-h-0 overflow-hidden bg-background px-5 transition-opacity duration-300 ${menuOpen ? "max-h-[calc(100vh-4rem)] overflow-y-auto border-t pb-5 pt-3 opacity-100" : "opacity-0"}`} aria-label={t("header.nav")}>
           <div className="grid gap-1 sm:grid-cols-2">
             {NAV_ITEMS.map((item) => (
               <Link
@@ -114,7 +130,7 @@ export function SiteHeader() {
             </Button>
           )}
         </nav>
-      )}
+      </div>
     </header>
   );
 }

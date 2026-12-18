@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, ArrowRight, Check, CloudSun, LoaderCircle, LocateFixed, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CloudSun, LoaderCircle, LocateFixed, MapPin, Sparkles, BrainCircuit, IndianRupee } from "lucide-react";
 import { toast } from "sonner";
 import { getWeather, runRecommendation } from "@/lib/agri/recommend.functions";
+import { loadWeather } from "@/lib/agri/weather-client";
 import { climateSchema, locationSchema, recommendationInputSchema, soilSchema } from "@/lib/agri/validation";
 import { INDIAN_STATES, SOIL_TYPES } from "@/lib/agri/crops";
 import type { RecommendationInput } from "@/lib/agri/types";
@@ -104,7 +105,9 @@ export function RecommendationForm({ onResult }: RecommendationFormProps) {
   const recommend = useServerFn(runRecommendation);
 
   const weatherMutation = useMutation({
-    mutationFn: (data: { state: string; district: string; village: string; latitude: number | null; longitude: number | null }) => weather({ data }),
+    // Only a fresh live reading may fill the form; an earlier stored one is never used here.
+    mutationFn: (data: { state: string; district: string; village: string; latitude: number | null; longitude: number | null }) =>
+      loadWeather((q) => weather({ data: q }), data, { allowCached: false }),
     onError: () => toast.error(t("form.weatherFailed")),
   });
   const recommendationMutation = useMutation({
@@ -173,19 +176,20 @@ export function RecommendationForm({ onResult }: RecommendationFormProps) {
     weatherMutation.mutate(location, {
       onSuccess: (result) => {
         if (!result.ok) {
-          toast.error(t("form.weatherNotFound"));
+          toast.error(t(result.reason === "not-found" ? "form.weatherNotFound" : "form.weatherFailed"));
           return;
         }
+        const live = result.data;
         setForm((current) => ({
           ...current,
-          latitude: result.latitude,
-          longitude: result.longitude,
-          temperature: String(result.avgTemperature30 ?? result.current.temperature),
-          humidity: String(result.current.humidity),
-          rainfall: String(result.monthlyRainfall ?? 0),
+          latitude: live.latitude,
+          longitude: live.longitude,
+          temperature: String(live.avgTemperature30 ?? live.current.temperature),
+          humidity: String(live.current.humidity),
+          rainfall: String(live.monthlyRainfall ?? 0),
           climateSource: "live",
         }));
-        setWeatherPlace(result.place);
+        setWeatherPlace(live.place);
         toast.success(t("form.weatherAdded"));
       },
     });
@@ -253,6 +257,25 @@ export function RecommendationForm({ onResult }: RecommendationFormProps) {
       </div>
 
       <div className="p-6 sm:p-7">
+        {recommendationMutation.isPending && (
+          <div role="status" className="animate-rise mb-6 rounded-2xl border border-primary/20 bg-secondary/40 p-5">
+            <p className="text-sm font-semibold">{t("form.working.title")}</p>
+            <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
+              {[
+                { icon: BrainCircuit, text: t("form.working.model") },
+                { icon: CloudSun, text: t("form.working.weather", { place: [form.district, t(`state.${form.state}`)].filter(Boolean).join(", ") }) },
+                { icon: IndianRupee, text: t("form.working.market") },
+              ].map((row) => (
+                <li key={row.text} className="flex items-center gap-3">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-background text-primary"><row.icon className="size-4" aria-hidden="true" /></span>
+                  <span className="min-w-0 flex-1">{row.text}</span>
+                  <LoaderCircle className="size-4 shrink-0 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[11px] leading-4 text-muted-foreground">{t("form.working.note")}</p>
+          </div>
+        )}
         {step === 0 && (
           <div key="location" className="animate-rise space-y-5">
             <div className="space-y-1.5">

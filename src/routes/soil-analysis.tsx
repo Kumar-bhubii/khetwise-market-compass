@@ -70,7 +70,7 @@ function SoilAnalysis() {
     <>
       <PageHeader eyebrow={t("nav.soil")} title={t("soilp.title")} intro={t("soilp.intro")} />
 
-      <section className="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 lg:grid-cols-[380px_1fr] lg:items-start">
+      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-5 py-12 sm:px-8 lg:grid-cols-[380px_minmax(0,1fr)] lg:items-start">
         <form className="rounded-[28px] border bg-card p-6 lg:sticky lg:top-36" onSubmit={(event) => event.preventDefault()}>
           <h2 className="font-display text-2xl font-semibold">{t("soilp.form.title")}</h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">{t("soilp.form.note")}</p>
@@ -112,7 +112,7 @@ function SoilAnalysis() {
             <CircleAlert className="mt-0.5 size-5 shrink-0 text-accent-foreground" /> {t("soilp.invalid")}
           </div>
         ) : (
-          <div className="space-y-6" aria-live="polite">
+          <div className="min-w-0 space-y-6" aria-live="polite">
             <div className="grid gap-6 md:grid-cols-2">
               <article className="rounded-[28px] border bg-card p-6">
                 <div className="flex items-center justify-between gap-3">

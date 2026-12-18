@@ -5,6 +5,7 @@ import { computeFinance } from "@/lib/agri/finance";
 import { SCORE_KEYS, type FinanceDefaults, type RecommendationResult, type Weights } from "@/lib/agri/types";
 import { inr, useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
+import { CountUp } from "@/components/layout/Motion";
 import { useAuth } from "@/hooks/use-auth";
 import { CropDetail } from "./results/CropDetail";
 import { FinanceDashboard } from "./results/FinanceDashboard";
@@ -26,7 +27,7 @@ function ScoreRing({ score, inverse = false, small = false }: { score: number; i
   return (
     <div className={`relative grid shrink-0 place-items-center rounded-full ${small ? "size-16" : "size-24"} ${inverse ? "text-primary-foreground" : "text-primary"}`} style={{ background: `conic-gradient(currentColor ${rounded * 3.6}deg, color-mix(in oklch, currentColor 16%, transparent) 0deg)` }}>
       <div className={`grid place-items-center rounded-full ${small ? "size-[50px]" : "size-[76px]"} ${inverse ? "bg-primary" : "bg-card"}`}>
-        <span className={`font-bold tracking-tight ${small ? "text-base" : "text-2xl"}`}>{rounded}</span>
+        <span className={`font-bold tracking-tight ${small ? "text-base" : "text-2xl"}`}><CountUp value={rounded} /></span>
       </div>
     </div>
   );
