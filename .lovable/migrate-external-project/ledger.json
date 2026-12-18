@@ -1,15 +1,93 @@
 [
-  {"capability":"application code and routes","source":"Code archive: TanStack Start app (8 pages + reset-password, agri components, i18n en/hi/bn, tests)","outcome":"migrate","status":"pending","next_action":"Copy source, build, run tests, check pages in preview."},
-  {"capability":"database schema","source":"drizzle/migrations 0000 + 0001: profiles, farms, soil_records, recommendations, market_prices, market_live_cache, market_price_history, mandi_records, mandi_facets()","outcome":"migrate to Lovable Cloud","status":"pending","next_action":"Apply both migrations."},
-  {"capability":"application records","source":"No record export in archive; 132 sample market rows embedded in the schema","outcome":"migrate; sample rows load with the schema, farmer records pending","status":"pending","next_action":"Ask the user for CSV/JSON exports of profiles, farms, soil_records and recommendations from the earlier project."},
-  {"capability":"auth identities","source":"Lovable Cloud accounts in the earlier project (email+password, Google, Lovable); no user export","outcome":"migrate to this project's Lovable Cloud accounts","status":"pending","next_action":"Turn on email+password, Google and Lovable sign-in. Ask the user for a user export (original IDs and emails)."},
-  {"capability":"authorization and private ownership","source":"Owner-scoped RLS on profiles, farms, soil_records, recommendations","outcome":"migrate","status":"pending","next_action":"Verify owner save/read/delete."},
-  {"capability":"crop prediction","source":"Exported Random Forest (src/lib/ml/forest.json) + optional FastAPI /predict via ML_API_URL","outcome":"preserve both paths","status":"pending","next_action":"Run a recommendation in preview."},
-  {"capability":"weather provider","source":"Open-Meteo geocoding/forecast, Nominatim fallback (no key)","outcome":"preserve","status":"pending","next_action":"Check in preview."},
-  {"capability":"market price provider","source":"Sample market_prices rows + data.gov.in AGMARKNET (MARKET_API_KEY)","outcome":"preserve; live prices need the key in this project","status":"pending","next_action":"Request MARKET_API_KEY securely."},
-  {"capability":"public ML endpoints","source":"FastAPI /health, /model-info, /predict in ml-service/ (hosted separately, not part of the web app)","outcome":"preserve service source","status":"pending","next_action":"Keep ml-service/ source. Not hosted: needs a host and ML_API_URL."},
-  {"capability":"uploaded file storage","source":"None detected (team photos are CDN asset pointers)","outcome":"none required","status":"not_applicable","next_action":"Confirm team photo URLs still load."},
-  {"capability":"payments, email, analytics, schedules, webhooks","source":"None detected","outcome":"none required","status":"not_applicable","next_action":"None."},
-  {"capability":"secrets and runtime configuration","source":"MARKET_API_KEY, optional ML_API_URL / ML_API_KEY; archive .env (old backend identifiers) not copied","outcome":"preserve names, request values securely","status":"pending","next_action":"Request MARKET_API_KEY."},
-  {"capability":"cutover and verification","source":"Uploaded archive","outcome":"run in this project's preview","status":"pending","next_action":"Build, tests, browser checks."}
+  {
+    "capability": "application code and routes",
+    "source": "Code archive: TanStack Start app (8 pages + reset-password, agri components, i18n en/hi/bn, tests)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "None. All 9 pages open in preview, 42 tests pass, build OK."
+  },
+  {
+    "capability": "database schema",
+    "source": "drizzle/migrations 0000 + 0001: profiles, farms, soil_records, recommendations, market_prices, market_live_cache, market_price_history, mandi_records, mandi_facets()",
+    "outcome": "migrate to Lovable Cloud",
+    "status": "verified",
+    "next_action": "None. Both migrations applied to this project's Lovable Cloud database."
+  },
+  {
+    "capability": "application records",
+    "source": "No record export in archive; 132 sample market rows embedded in the schema",
+    "outcome": "migrate; sample rows load with the schema, farmer records pending",
+    "status": "pending",
+    "next_action": "132 sample market rows loaded. Ask the user for CSV/JSON exports of profiles, farms, soil_records and recommendations from the earlier project."
+  },
+  {
+    "capability": "auth identities",
+    "source": "Lovable Cloud accounts in the earlier project (email+password, Google, Lovable); no user export",
+    "outcome": "migrate to this project's Lovable Cloud accounts",
+    "status": "pending",
+    "next_action": "Email+password (email confirmation on), Google and Lovable sign-in enabled. Needs a user export (original IDs and emails) to map existing farmers; confirmation email, password reset, Google and Lovable sign-in not exercised end to end."
+  },
+  {
+    "capability": "authorization and private ownership",
+    "source": "Owner-scoped RLS on profiles, farms, soil_records, recommendations",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Owner save, read after reload and delete checked with a temporary test account; cross-user isolation rests on owner-only policies and was not exercised with a second account."
+  },
+  {
+    "capability": "crop prediction",
+    "source": "Exported Random Forest (src/lib/ml/forest.json) + optional FastAPI /predict via ML_API_URL",
+    "outcome": "preserve both paths",
+    "status": "verified",
+    "next_action": "Built-in model returned ranked crops in preview. Hosted ML_API_URL path not exercised (no host configured)."
+  },
+  {
+    "capability": "weather provider",
+    "source": "Open-Meteo geocoding/forecast, Nominatim fallback (no key)",
+    "outcome": "preserve",
+    "status": "verified",
+    "next_action": "Fetch weather returned data for Ludhiana, Punjab in preview."
+  },
+  {
+    "capability": "market price provider",
+    "source": "Sample market_prices rows + data.gov.in AGMARKNET (MARKET_API_KEY)",
+    "outcome": "preserve; live prices need the key in this project",
+    "status": "verified",
+    "next_action": "MARKET_API_KEY set; 14,018 live mandi reports loaded from data.gov.in in preview."
+  },
+  {
+    "capability": "public ML endpoints",
+    "source": "FastAPI /health, /model-info, /predict in ml-service/ (hosted separately, not part of the web app)",
+    "outcome": "preserve service source",
+    "status": "migrated",
+    "next_action": "Service source kept in ml-service/. Not hosted: needs a host and ML_API_URL."
+  },
+  {
+    "capability": "uploaded file storage",
+    "source": "None detected (team photos are CDN asset pointers)",
+    "outcome": "none required",
+    "status": "verified",
+    "next_action": "Three team photos re-uploaded as this project's CDN assets and load on /about."
+  },
+  {
+    "capability": "payments, email, analytics, schedules, webhooks",
+    "source": "None detected",
+    "outcome": "none required",
+    "status": "not_applicable",
+    "next_action": "None."
+  },
+  {
+    "capability": "secrets and runtime configuration",
+    "source": "MARKET_API_KEY, optional ML_API_URL / ML_API_KEY; archive .env (old backend identifiers) not copied",
+    "outcome": "preserve names, request values securely",
+    "status": "accepted",
+    "next_action": "MARKET_API_KEY set. ML_API_URL / ML_API_KEY optional, only for a hosted Python service."
+  },
+  {
+    "capability": "cutover and verification",
+    "source": "Uploaded archive",
+    "outcome": "run in this project's preview",
+    "status": "verified",
+    "next_action": "Runs in this project's preview. Earlier published app at khet-crop-price-compass.lovable.app is separate and untouched; publish this project when ready."
+  }
 ]
